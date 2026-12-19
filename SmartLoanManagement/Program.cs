@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿
+using System.Globalization;
 
 Console.Write("Application Date (DD/MM/YYYY): ");
 DateTime applicationDate = DateTime.ParseExact(
@@ -144,26 +145,6 @@ else
         + applicationDate.ToString("yyyyMMdd")
         + "-"
         + nationalId.Substring(nationalId.Length - 4);
-
-    Console.WriteLine("\n===== CUSTOMER INFORMATION =====");
-
-    Console.WriteLine("Customer Reference: " + customerReference);
-    Console.WriteLine("Application Date: " + applicationDate.ToString("dd/MM/yyyy"));
-    Console.WriteLine("Full Name: " + fullName);
-    Console.WriteLine("National ID: " + maskedNationalId);
-    Console.WriteLine("Email: " + email);
-    Console.WriteLine("Email Provider: " + emailProvider);
-    Console.WriteLine("Date of Birth: " + dateOfBirth.ToString("dd/MM/yyyy"));
-    Console.WriteLine("Age: " + age + " years");
-    Console.WriteLine("Employment Start Date: " + employmentStartDate.ToString("dd/MM/yyyy"));
-    Console.WriteLine("Employment Duration: " + employmentDuration + " months");
-    Console.WriteLine("Monthly Net Income: " + monthlyNetIncome);
-    Console.WriteLine("Monthly Living Expenses: " + monthlyLivingExpenses);
-    Console.WriteLine("Existing Monthly Debt Payments: " + existingMonthlyDebtPayments);
-    Console.WriteLine("Requested Amount: " + requestedAmount);
-    Console.WriteLine("Duration: " + durationInMonths + " months");
-    Console.WriteLine("Annual Interest Rate: " + annualInterestRate + "%");
-
 
     // Financial Assessment
 
@@ -366,98 +347,114 @@ else
     }
 
 
-    // Display Financial Assessment
+    // Prepare payment dates
 
-    Console.WriteLine("\n===== FINANCIAL ASSESSMENT =====");
+    DateTime firstPaymentDate = applicationDate.AddMonths(1);
+    DateTime finalPaymentDate = applicationDate.AddMonths(durationInMonths);
 
-    Console.WriteLine("Disposable Income: "
-        + disposableIncome.ToString("N2", CultureInfo.InvariantCulture));
 
-    Console.WriteLine("Current DTI: "
+    // Final Financing Report
+
+    Console.WriteLine("\n==============================================================================================");
+    Console.WriteLine("                    SMART LOAN MANAGEMENT SYSTEM - FINANCING REPORT");
+    Console.WriteLine("==============================================================================================");
+    Console.WriteLine("Customer Reference".PadRight(40) + ": " + customerReference);
+    Console.WriteLine("Application Date".PadRight(40) + ": " + applicationDate.ToString("dd/MM/yyyy"));
+
+    Console.WriteLine("----------------------------------------------------------------------------------------------");
+    Console.WriteLine("CUSTOMER PROFILE");
+    Console.WriteLine("Full Name".PadRight(40) + ": " + fullName);
+    Console.WriteLine("National ID".PadRight(40) + ": " + maskedNationalId);
+    Console.WriteLine("Email".PadRight(40) + ": " + email);
+    Console.WriteLine("Email Provider".PadRight(40) + ": " + emailProvider);
+    Console.WriteLine("Date of Birth".PadRight(40) + ": " + dateOfBirth.ToString("dd/MM/yyyy"));
+    Console.WriteLine("Age".PadRight(40) + ": " + age + " years");
+    Console.WriteLine("Employment Start Date".PadRight(40) + ": " + employmentStartDate.ToString("dd/MM/yyyy"));
+    Console.WriteLine("Employment Duration".PadRight(40) + ": " + employmentDuration + " months");
+
+    Console.WriteLine("----------------------------------------------------------------------------------------------");
+    Console.WriteLine("REQUESTED FINANCING");
+    Console.WriteLine("Financing Amount".PadRight(40) + ": "
+        + requestedAmount.ToString("N2", CultureInfo.InvariantCulture) + " EGP");
+    Console.WriteLine("Financing Duration".PadRight(40) + ": " + durationInMonths + " months");
+    Console.WriteLine("Annual Interest Rate".PadRight(40) + ": "
+        + annualInterestRate.ToString("N2", CultureInfo.InvariantCulture) + "%");
+
+
+    // Display Financial Position
+
+    Console.WriteLine("----------------------------------------------------------------------------------------------");
+    Console.WriteLine("FINANCIAL POSITION");
+    Console.WriteLine("Monthly Net Income".PadRight(40) + ": "
+        + monthlyNetIncome.ToString("N2", CultureInfo.InvariantCulture) + " EGP");
+    Console.WriteLine("Monthly Living Expenses".PadRight(40) + ": "
+        + monthlyLivingExpenses.ToString("N2", CultureInfo.InvariantCulture) + " EGP");
+    Console.WriteLine("Existing Monthly Debt Payments".PadRight(40) + ": "
+        + existingMonthlyDebtPayments.ToString("N2", CultureInfo.InvariantCulture) + " EGP");
+    Console.WriteLine("Disposable Income Before Financing".PadRight(40) + ": "
+        + disposableIncome.ToString("N2", CultureInfo.InvariantCulture) + " EGP");
+    Console.WriteLine("Current Debt-to-Income Ratio".PadRight(40) + ": "
         + currentDTI.ToString("N2", CultureInfo.InvariantCulture) + "%");
-
-    Console.WriteLine("Reducing Monthly Installment: "
-        + reducingMonthlyInstallment.ToString("N2", CultureInfo.InvariantCulture));
-
-    Console.WriteLine("Total Monthly Debt After Financing: "
-        + totalMonthlyDebtAfterFinancing.ToString("N2", CultureInfo.InvariantCulture));
-
-    Console.WriteLine("Updated DTI: "
+    Console.WriteLine("Reducing Monthly Installment".PadRight(40) + ": "
+        + reducingMonthlyInstallment.ToString("N2", CultureInfo.InvariantCulture) + " EGP");
+    Console.WriteLine("Total Monthly Debt After Financing".PadRight(40) + ": "
+        + totalMonthlyDebtAfterFinancing.ToString("N2", CultureInfo.InvariantCulture) + " EGP");
+    Console.WriteLine("Updated Debt-to-Income Ratio".PadRight(40) + ": "
         + updatedDTI.ToString("N2", CultureInfo.InvariantCulture) + "%");
-
-    Console.WriteLine("Remaining Income: "
-        + remainingIncome.ToString("N2", CultureInfo.InvariantCulture));
-
-
-    // Display Loan Plans Comparison
-
-    Console.WriteLine("\n===== LOAN PLANS COMPARISON =====");
-
-    Console.WriteLine("\nFlat Interest Plan:");
-
-    Console.WriteLine("Monthly Installment: "
-        + flatMonthlyInstallment.ToString("N2", CultureInfo.InvariantCulture));
-
-    Console.WriteLine("Total Interest: "
-        + flatTotalInterest.ToString("N2", CultureInfo.InvariantCulture));
-
-    Console.WriteLine("Total Repayment: "
-        + flatTotalRepayment.ToString("N2", CultureInfo.InvariantCulture));
+    Console.WriteLine("Remaining Monthly Income".PadRight(40) + ": "
+        + remainingIncome.ToString("N2", CultureInfo.InvariantCulture) + " EGP");
 
 
-    Console.WriteLine("\nReducing Balance Plan:");
+    // Display Financing Plans Comparison
 
-    Console.WriteLine("Monthly Installment: "
-        + reducingMonthlyInstallment.ToString("N2", CultureInfo.InvariantCulture));
-
-    Console.WriteLine("Total Interest: "
-        + reducingTotalInterest.ToString("N2", CultureInfo.InvariantCulture));
-
-    Console.WriteLine("Total Repayment: "
-        + reducingTotalRepayment.ToString("N2", CultureInfo.InvariantCulture));
-
-
-    Console.WriteLine("\nDifferences:");
-
-    Console.WriteLine("Monthly Installment Difference: "
-        + monthlyInstallmentDifference.ToString("N2", CultureInfo.InvariantCulture));
-
-    Console.WriteLine("Total Interest Difference: "
-        + totalInterestDifference.ToString("N2", CultureInfo.InvariantCulture));
-
-    Console.WriteLine("Total Repayment Difference: "
-        + totalRepaymentDifference.ToString("N2", CultureInfo.InvariantCulture));
-
-    Console.WriteLine("Cheaper Plan: " + cheaperPlan);
+    Console.WriteLine("----------------------------------------------------------------------------------------------");
+    Console.WriteLine("FINANCING PLANS COMPARISON");
+    Console.WriteLine("EGP".PadRight(32) + "Flat Interest".PadLeft(18)
+        + "Reducing Balance".PadLeft(22) + "Difference".PadLeft(16));
+    Console.WriteLine("Monthly Installment".PadRight(32)
+        + flatMonthlyInstallment.ToString("N2", CultureInfo.InvariantCulture).PadLeft(18)
+        + reducingMonthlyInstallment.ToString("N2", CultureInfo.InvariantCulture).PadLeft(22)
+        + monthlyInstallmentDifference.ToString("N2", CultureInfo.InvariantCulture).PadLeft(16));
+    Console.WriteLine("Total Interest".PadRight(32)
+        + flatTotalInterest.ToString("N2", CultureInfo.InvariantCulture).PadLeft(18)
+        + reducingTotalInterest.ToString("N2", CultureInfo.InvariantCulture).PadLeft(22)
+        + totalInterestDifference.ToString("N2", CultureInfo.InvariantCulture).PadLeft(16));
+    Console.WriteLine("Total Repayment".PadRight(32)
+        + flatTotalRepayment.ToString("N2", CultureInfo.InvariantCulture).PadLeft(18)
+        + reducingTotalRepayment.ToString("N2", CultureInfo.InvariantCulture).PadLeft(22)
+        + totalRepaymentDifference.ToString("N2", CultureInfo.InvariantCulture).PadLeft(16));
+    Console.WriteLine("Lower Total Cost".PadRight(40) + ": " + cheaperPlan);
 
 
     // Display Risk and Eligibility
 
-    Console.WriteLine("\n===== RISK AND ELIGIBILITY =====");
-
-    Console.WriteLine("Risk Classification: " + riskLevel);
+    Console.WriteLine("----------------------------------------------------------------------------------------------");
+    Console.WriteLine("RISK AND ELIGIBILITY");
+    Console.WriteLine("Risk Classification".PadRight(40) + ": " + riskLevel);
 
     if (isApproved)
     {
-        Console.WriteLine("Application Decision: APPROVED");
+        Console.WriteLine("Application Decision".PadRight(40) + ": APPROVED");
+        Console.WriteLine("First Payment Date".PadRight(40) + ": "
+            + firstPaymentDate.ToString("dd/MM/yyyy"));
+        Console.WriteLine("Final Payment Date".PadRight(40) + ": "
+            + finalPaymentDate.ToString("dd/MM/yyyy"));
     }
     else
     {
-        Console.WriteLine("Application Decision: REJECTED");
-
+        Console.WriteLine("Application Decision".PadRight(40) + ": REJECTED");
         Console.WriteLine("\nRejection Reasons:");
-
         Console.WriteLine(rejectionReasons);
     }
 
 
-    // Repayment Schedule
+    // Display Repayment Schedule for approved applications only
 
     if (isApproved)
     {
-        Console.WriteLine("\n===== MONTHLY REPAYMENT SCHEDULE =====");
-        Console.WriteLine(
-            "No.  Due Date     Opening Balance     Payment     Interest     Principal     Closing Balance");
+        Console.WriteLine("----------------------------------------------------------------------------------------------");
+        Console.WriteLine("MONTHLY REPAYMENT SCHEDULE (REDUCING BALANCE, EGP)");
+        Console.WriteLine("No. Due Date       Opening Balance      Payment     Interest     Principal   Closing Balance");
 
         decimal scheduleBalance = requestedAmount;
 
@@ -494,15 +491,17 @@ else
             DateTime dueDate = applicationDate.AddMonths(month);
 
             Console.WriteLine(
-                $"{month,-5}" +
-                $"{dueDate.ToString("dd/MM/yyyy"),-13}" +
+                $"{month,3} " +
+                $"{dueDate.ToString("dd/MM/yyyy"),-14}" +
                 $"{openingBalance,15:N2}" +
                 $"{payment,13:N2}" +
-                $"{scheduleInterest,13:N2}" +
+                $"{scheduleInterest,12:N2}" +
                 $"{principalPayment,13:N2}" +
                 $"{closingBalance,17:N2}");
 
             scheduleBalance = closingBalance;
         }
     }
+
+    Console.WriteLine("==============================================================================================");
 }
