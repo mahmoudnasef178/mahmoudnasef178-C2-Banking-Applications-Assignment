@@ -1,8 +1,19 @@
-﻿int correctPin = 1234;
+﻿
+// Customer authentication settings
+int correctPin = 1234;
 int attemptsRemaining = 3;
 bool isAuthenticated = false;
-decimal balance = 15000m;
 
+// Account balance and ATM cash inventory
+decimal balance = 15000m;
+int available200Notes = 20;
+int available100Notes = 30;
+
+// Track daily and session withdrawals
+int dailyWithdrawn = 0;
+decimal totalWithdrawn = 0;
+
+// Verify customer PIN
 while (attemptsRemaining > 0 && isAuthenticated == false)
 {
     Console.Write("Enter your PIN: ");
@@ -27,7 +38,7 @@ if (isAuthenticated == false)
     Console.WriteLine("Your account is blocked. Access denied.");
 }
 
-
+// Start ATM services after successful authentication
 if (isAuthenticated)
 {
     while (true)
@@ -48,7 +59,69 @@ if (isAuthenticated)
                 break;
 
             case "2":
-                Console.WriteLine("Withdraw Cash");
+                Console.Write("Enter withdrawal amount: ");
+
+                if (!int.TryParse(Console.ReadLine(), out int withdrawalAmount))
+                {
+                    Console.WriteLine("Invalid amount.");
+                    break;
+                }
+
+                // Validate withdrawal rules
+                if (withdrawalAmount < 100)
+                {
+                    Console.WriteLine("Minimum withdrawal amount is 100 EGP.");
+                    break;
+                }
+
+                if (withdrawalAmount > 5000)
+                {
+                    Console.WriteLine("Maximum withdrawal amount is 5000 EGP.");
+                    break;
+                }
+
+                if (withdrawalAmount % 100 != 0)
+                {
+                    Console.WriteLine("Amount must be a multiple of 100.");
+                    break;
+                }
+
+                if (withdrawalAmount > balance)
+                {
+                    Console.WriteLine("Insufficient account balance.");
+                    break;
+                }
+
+                if (dailyWithdrawn + withdrawalAmount > 10000)
+                {
+                    Console.WriteLine("Daily withdrawal limit exceeded.");
+                    break;
+                }
+
+                // Calculate banknotes, prioritizing 200 EGP notes
+                int notes200 = Math.Min(withdrawalAmount / 200, available200Notes);
+                int remainingAmount = withdrawalAmount - (notes200 * 200);
+                int notes100 = remainingAmount / 100;
+
+                if (notes100 > available100Notes)
+                {
+                    Console.WriteLine("ATM does not have enough banknotes for this amount.");
+                    break;
+                }
+
+                // Update account balance and ATM inventory
+                available200Notes -= notes200;
+                available100Notes -= notes100;
+
+                balance -= withdrawalAmount;
+                dailyWithdrawn += withdrawalAmount;
+                totalWithdrawn += withdrawalAmount;
+
+                Console.WriteLine("Withdrawal successful!");
+                Console.WriteLine($"200 EGP notes: {notes200}");
+                Console.WriteLine($"100 EGP notes: {notes100}");
+                Console.WriteLine($"Remaining balance: {balance:F2} EGP");
+
                 break;
 
             case "3":
