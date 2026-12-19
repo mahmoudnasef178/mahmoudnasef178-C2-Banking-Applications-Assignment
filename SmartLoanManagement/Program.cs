@@ -1,5 +1,4 @@
-﻿
-using System.Globalization;
+﻿using System.Globalization;
 
 Console.Write("Application Date (DD/MM/YYYY): ");
 DateTime applicationDate = DateTime.ParseExact(
@@ -176,9 +175,12 @@ else
         / monthlyNetIncome * 100m;
 
 
-    // Calculate reducing balance monthly installment
+    // Calculate monthly interest rate
 
     decimal monthlyRate = annualInterestRate / 100m / 12m;
+
+
+    // Calculate reducing balance monthly installment
 
     decimal reducingMonthlyInstallment;
 
@@ -197,6 +199,87 @@ else
 
     reducingMonthlyInstallment = decimal.Round(
         reducingMonthlyInstallment, 2, MidpointRounding.AwayFromZero);
+
+
+    // Calculate flat interest plan
+
+    decimal flatTotalInterest = requestedAmount
+        * (annualInterestRate / 100m)
+        * durationInMonths / 12m;
+
+    flatTotalInterest = decimal.Round(
+        flatTotalInterest, 2, MidpointRounding.AwayFromZero);
+
+    decimal flatMonthlyInstallment = (requestedAmount + flatTotalInterest)
+        / durationInMonths;
+
+    flatMonthlyInstallment = decimal.Round(
+        flatMonthlyInstallment, 2, MidpointRounding.AwayFromZero);
+
+
+    // Calculate reducing balance total interest
+
+    decimal reducingTotalInterest = 0;
+    decimal outstandingBalance = requestedAmount;
+
+    for (int month = 1; month <= durationInMonths; month++)
+    {
+        decimal monthlyInterest = decimal.Round(
+            outstandingBalance * monthlyRate,
+            2,
+            MidpointRounding.AwayFromZero);
+
+        reducingTotalInterest += monthlyInterest;
+
+        decimal principalPayment = reducingMonthlyInstallment - monthlyInterest;
+
+        if (month == durationInMonths)
+        {
+            principalPayment = outstandingBalance;
+        }
+
+        outstandingBalance -= principalPayment;
+    }
+
+    reducingTotalInterest = decimal.Round(
+        reducingTotalInterest, 2, MidpointRounding.AwayFromZero);
+
+
+    // Calculate total repayment
+
+    decimal flatTotalRepayment = requestedAmount + flatTotalInterest;
+
+    decimal reducingTotalRepayment = requestedAmount + reducingTotalInterest;
+
+
+    // Calculate differences
+
+    decimal monthlyInstallmentDifference = Math.Abs(
+        flatMonthlyInstallment - reducingMonthlyInstallment);
+
+    decimal totalInterestDifference = Math.Abs(
+        flatTotalInterest - reducingTotalInterest);
+
+    decimal totalRepaymentDifference = Math.Abs(
+        flatTotalRepayment - reducingTotalRepayment);
+
+
+    // Compare loan plans
+
+    string cheaperPlan;
+
+    if (flatTotalRepayment < reducingTotalRepayment)
+    {
+        cheaperPlan = "Flat Interest";
+    }
+    else if (reducingTotalRepayment < flatTotalRepayment)
+    {
+        cheaperPlan = "Reducing Balance";
+    }
+    else
+    {
+        cheaperPlan = "Both plans have the same total cost";
+    }
 
 
     // Calculate updated financial position
@@ -233,4 +316,46 @@ else
 
     Console.WriteLine("Remaining Income: "
         + remainingIncome.ToString("N2", CultureInfo.InvariantCulture));
+
+
+    // Display Loan Plans Comparison
+
+    Console.WriteLine("\n===== LOAN PLANS COMPARISON =====");
+
+    Console.WriteLine("\nFlat Interest Plan:");
+
+    Console.WriteLine("Monthly Installment: "
+        + flatMonthlyInstallment.ToString("N2", CultureInfo.InvariantCulture));
+
+    Console.WriteLine("Total Interest: "
+        + flatTotalInterest.ToString("N2", CultureInfo.InvariantCulture));
+
+    Console.WriteLine("Total Repayment: "
+        + flatTotalRepayment.ToString("N2", CultureInfo.InvariantCulture));
+
+
+    Console.WriteLine("\nReducing Balance Plan:");
+
+    Console.WriteLine("Monthly Installment: "
+        + reducingMonthlyInstallment.ToString("N2", CultureInfo.InvariantCulture));
+
+    Console.WriteLine("Total Interest: "
+        + reducingTotalInterest.ToString("N2", CultureInfo.InvariantCulture));
+
+    Console.WriteLine("Total Repayment: "
+        + reducingTotalRepayment.ToString("N2", CultureInfo.InvariantCulture));
+
+
+    Console.WriteLine("\nDifferences:");
+
+    Console.WriteLine("Monthly Installment Difference: "
+        + monthlyInstallmentDifference.ToString("N2", CultureInfo.InvariantCulture));
+
+    Console.WriteLine("Total Interest Difference: "
+        + totalInterestDifference.ToString("N2", CultureInfo.InvariantCulture));
+
+    Console.WriteLine("Total Repayment Difference: "
+        + totalRepaymentDifference.ToString("N2", CultureInfo.InvariantCulture));
+
+    Console.WriteLine("Cheaper Plan: " + cheaperPlan);
 }
