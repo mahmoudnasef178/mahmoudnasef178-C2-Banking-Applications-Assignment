@@ -12,6 +12,7 @@ int available100Notes = 30;
 // Track daily and session withdrawals
 int dailyWithdrawn = 0;
 decimal totalWithdrawn = 0;
+decimal totalDeposited = 0;
 
 // Verify customer PIN
 while (attemptsRemaining > 0 && isAuthenticated == false)
@@ -125,7 +126,68 @@ if (isAuthenticated)
                 break;
 
             case "3":
-                Console.WriteLine("Deposit Cash");
+                Console.Write("How many banknotes do you want to deposit? ");
+
+                if (!int.TryParse(Console.ReadLine(), out int numberOfNotes) || numberOfNotes <= 0)
+                {
+                    Console.WriteLine("Invalid number of banknotes.");
+                    break;
+                }
+
+                int depositAmount = 0;
+                int deposited200Notes = 0;
+                int deposited100Notes = 0;
+
+                for (int i = 1; i <= numberOfNotes; i++)
+                {
+                    Console.Write($"Enter banknote {i}: ");
+
+                    if (!int.TryParse(Console.ReadLine(), out int banknote))
+                    {
+                        Console.WriteLine("Invalid banknote. Rejected.");
+                        continue;
+                    }
+
+                    if (banknote != 100 && banknote != 200)
+                    {
+                        Console.WriteLine("Only 100 and 200 EGP banknotes are accepted.");
+                        continue;
+                    }
+
+                    if (depositAmount + banknote > 20000)
+                    {
+                        Console.WriteLine("Deposit limit of 20,000 EGP reached.");
+                        break;
+                    }
+
+                    depositAmount += banknote;
+
+                    if (banknote == 200)
+                    {
+                        deposited200Notes++;
+                    }
+                    else
+                    {
+                        deposited100Notes++;
+                    }
+                }
+
+                if (depositAmount > 0)
+                {
+                    balance += depositAmount;
+                    totalDeposited += depositAmount;
+
+                    available200Notes += deposited200Notes;
+                    available100Notes += deposited100Notes;
+
+                    Console.WriteLine("Deposit successful!");
+                    Console.WriteLine($"Accepted deposit: {depositAmount:F2} EGP");
+                }
+                else
+                {
+                    Console.WriteLine("No deposit was made.");
+                }
+
                 break;
 
             case "4":
