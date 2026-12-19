@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿
+using System.Globalization;
 
 Console.Write("Application Date (DD/MM/YYYY): ");
 DateTime applicationDate = DateTime.ParseExact(
@@ -43,19 +44,11 @@ decimal annualInterestRate = decimal.Parse(Console.ReadLine()!);
 // Format customer information
 
 fullName = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(
-    fullName.Trim().ToLower());
+    fullName.Trim().ToLowerInvariant());
 
 email = email.Trim().ToLowerInvariant();
 
 string emailProvider = email.Substring(email.IndexOf('@') + 1);
-
-string maskedNationalId = new string('*', nationalId.Length - 4)
-    + nationalId.Substring(nationalId.Length - 4);
-
-string customerReference = "LN-"
-    + applicationDate.ToString("yyyyMMdd")
-    + "-"
-    + nationalId.Substring(nationalId.Length - 4);
 
 
 // Calculate age
@@ -145,6 +138,14 @@ if (errorMessage != "")
 }
 else
 {
+    string maskedNationalId = new string('*', nationalId.Length - 4)
+        + nationalId.Substring(nationalId.Length - 4);
+
+    string customerReference = "LN-"
+        + applicationDate.ToString("yyyyMMdd")
+        + "-"
+        + nationalId.Substring(nationalId.Length - 4);
+
     Console.WriteLine("\n===== CUSTOMER INFORMATION =====");
 
     Console.WriteLine("Customer Reference: " + customerReference);
@@ -163,4 +164,73 @@ else
     Console.WriteLine("Requested Amount: " + requestedAmount);
     Console.WriteLine("Duration: " + durationInMonths + " months");
     Console.WriteLine("Annual Interest Rate: " + annualInterestRate + "%");
+
+
+    // Financial Assessment
+
+    decimal disposableIncome = monthlyNetIncome
+        - monthlyLivingExpenses
+        - existingMonthlyDebtPayments;
+
+    decimal currentDTI = existingMonthlyDebtPayments
+        / monthlyNetIncome * 100m;
+
+
+    // Calculate reducing balance monthly installment
+
+    decimal monthlyRate = annualInterestRate / 100m / 12m;
+
+    decimal reducingMonthlyInstallment;
+
+    if (monthlyRate == 0)
+    {
+        reducingMonthlyInstallment = requestedAmount / durationInMonths;
+    }
+    else
+    {
+        decimal rateFactor = (decimal)Math.Pow(
+            (double)(1 + monthlyRate), durationInMonths);
+
+        reducingMonthlyInstallment = requestedAmount * monthlyRate * rateFactor
+            / (rateFactor - 1);
+    }
+
+    reducingMonthlyInstallment = decimal.Round(
+        reducingMonthlyInstallment, 2, MidpointRounding.AwayFromZero);
+
+
+    // Calculate updated financial position
+
+    decimal totalMonthlyDebtAfterFinancing = existingMonthlyDebtPayments
+        + reducingMonthlyInstallment;
+
+    decimal updatedDTI = totalMonthlyDebtAfterFinancing
+        / monthlyNetIncome * 100m;
+
+    decimal remainingIncome = monthlyNetIncome
+        - monthlyLivingExpenses
+        - totalMonthlyDebtAfterFinancing;
+
+
+    // Display Financial Assessment
+
+    Console.WriteLine("\n===== FINANCIAL ASSESSMENT =====");
+
+    Console.WriteLine("Disposable Income: "
+        + disposableIncome.ToString("N2", CultureInfo.InvariantCulture));
+
+    Console.WriteLine("Current DTI: "
+        + currentDTI.ToString("N2", CultureInfo.InvariantCulture) + "%");
+
+    Console.WriteLine("Reducing Monthly Installment: "
+        + reducingMonthlyInstallment.ToString("N2", CultureInfo.InvariantCulture));
+
+    Console.WriteLine("Total Monthly Debt After Financing: "
+        + totalMonthlyDebtAfterFinancing.ToString("N2", CultureInfo.InvariantCulture));
+
+    Console.WriteLine("Updated DTI: "
+        + updatedDTI.ToString("N2", CultureInfo.InvariantCulture) + "%");
+
+    Console.WriteLine("Remaining Income: "
+        + remainingIncome.ToString("N2", CultureInfo.InvariantCulture));
 }
