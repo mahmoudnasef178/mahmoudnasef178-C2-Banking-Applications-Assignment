@@ -295,6 +295,77 @@ else
         - totalMonthlyDebtAfterFinancing;
 
 
+    // Calculate Risk Level
+
+    string riskLevel;
+
+    if (updatedDTI <= 20m)
+    {
+        riskLevel = "Low Risk";
+    }
+    else if (updatedDTI <= 30m)
+    {
+        riskLevel = "Medium Risk";
+    }
+    else if (updatedDTI <= 40m)
+    {
+        riskLevel = "High Risk";
+    }
+    else
+    {
+        riskLevel = "Unacceptable Risk";
+    }
+
+
+    // Check Eligibility Policies
+
+    bool isApproved = true;
+
+    string rejectionReasons = "";
+
+    if (age < 21 || age > 60)
+    {
+        isApproved = false;
+        rejectionReasons += "Customer age must be between 21 and 60 years.\n";
+    }
+
+    if (monthlyNetIncome < 5000m)
+    {
+        isApproved = false;
+        rejectionReasons += "Monthly net income must be at least 5,000.00 EGP.\n";
+    }
+
+    if (employmentDuration < 6)
+    {
+        isApproved = false;
+        rejectionReasons += "Employment duration must be at least 6 completed months.\n";
+    }
+
+    if (durationInMonths < 6 || durationInMonths > 60)
+    {
+        isApproved = false;
+        rejectionReasons += "Financing duration must be between 6 and 60 months.\n";
+    }
+
+    if (requestedAmount > 500000m)
+    {
+        isApproved = false;
+        rejectionReasons += "Requested financing amount must not exceed 500,000.00 EGP.\n";
+    }
+
+    if (updatedDTI > 40m)
+    {
+        isApproved = false;
+        rejectionReasons += "Updated debt-to-income ratio must not exceed 40.00%.\n";
+    }
+
+    if (remainingIncome < 2000m)
+    {
+        isApproved = false;
+        rejectionReasons += "Remaining monthly income must be at least 2,000.00 EGP.\n";
+    }
+
+
     // Display Financial Assessment
 
     Console.WriteLine("\n===== FINANCIAL ASSESSMENT =====");
@@ -358,4 +429,24 @@ else
         + totalRepaymentDifference.ToString("N2", CultureInfo.InvariantCulture));
 
     Console.WriteLine("Cheaper Plan: " + cheaperPlan);
+
+
+    // Display Risk and Eligibility
+
+    Console.WriteLine("\n===== RISK AND ELIGIBILITY =====");
+
+    Console.WriteLine("Risk Classification: " + riskLevel);
+
+    if (isApproved)
+    {
+        Console.WriteLine("Application Decision: APPROVED");
+    }
+    else
+    {
+        Console.WriteLine("Application Decision: REJECTED");
+
+        Console.WriteLine("\nRejection Reasons:");
+
+        Console.WriteLine(rejectionReasons);
+    }
 }
