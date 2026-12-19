@@ -6,6 +6,7 @@ bool isAuthenticated = false;
 
 // Account balance and ATM cash inventory
 decimal balance = 15000m;
+decimal openingBalance = balance;
 int available200Notes = 20;
 int available100Notes = 30;
 
@@ -201,6 +202,25 @@ if (isAuthenticated)
 
         if (choice == "4")
         {
+            Console.WriteLine("\n===== SESSION SUMMARY =====");
+            Console.WriteLine($"Opening balance : {openingBalance:F2} EGP");
+            Console.WriteLine($"Total withdrawn : {totalWithdrawn:F2} EGP");
+            Console.WriteLine($"Total deposited : {totalDeposited:F2} EGP");
+            Console.WriteLine($"Final balance   : {balance:F2} EGP");
+
+            if (balance > openingBalance)
+            {
+                Console.WriteLine("Balance status  : Increased");
+            }
+            else if (balance < openingBalance)
+            {
+                Console.WriteLine("Balance status  : Decreased");
+            }
+            else
+            {
+                Console.WriteLine("Balance status  : Unchanged");
+            }
+
             break;
         }
     }
