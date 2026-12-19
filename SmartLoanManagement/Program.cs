@@ -449,4 +449,60 @@ else
 
         Console.WriteLine(rejectionReasons);
     }
+
+
+    // Repayment Schedule
+
+    if (isApproved)
+    {
+        Console.WriteLine("\n===== MONTHLY REPAYMENT SCHEDULE =====");
+        Console.WriteLine(
+            "No.  Due Date     Opening Balance     Payment     Interest     Principal     Closing Balance");
+
+        decimal scheduleBalance = requestedAmount;
+
+        for (int month = 1; month <= durationInMonths; month++)
+        {
+            decimal openingBalance = scheduleBalance;
+
+            decimal scheduleInterest = decimal.Round(
+                openingBalance * monthlyRate,
+                2,
+                MidpointRounding.AwayFromZero);
+
+            decimal payment = reducingMonthlyInstallment;
+
+            // Adjust the final payment to clear the remaining balance.
+            if (month == durationInMonths ||
+                payment >= openingBalance + scheduleInterest)
+            {
+                payment = openingBalance + scheduleInterest;
+            }
+
+            decimal principalPayment = payment - scheduleInterest;
+
+            decimal closingBalance = decimal.Round(
+                openingBalance - principalPayment,
+                2,
+                MidpointRounding.AwayFromZero);
+
+            if (closingBalance < 0m || month == durationInMonths)
+            {
+                closingBalance = 0m;
+            }
+
+            DateTime dueDate = applicationDate.AddMonths(month);
+
+            Console.WriteLine(
+                $"{month,-5}" +
+                $"{dueDate.ToString("dd/MM/yyyy"),-13}" +
+                $"{openingBalance,15:N2}" +
+                $"{payment,13:N2}" +
+                $"{scheduleInterest,13:N2}" +
+                $"{principalPayment,13:N2}" +
+                $"{closingBalance,17:N2}");
+
+            scheduleBalance = closingBalance;
+        }
+    }
 }
